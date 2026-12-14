@@ -26,12 +26,14 @@ export const agent=async (req,res,next) => {
         await addMessage(conversationId, "assistant", result?.aiResponse || "No response generated.")
 
         const xaiData = {
+            prompt,
             workflowTrace: result?.agentTrace || [],
             retrievalAttribution: result?.ragSources || []
         }
 
+        let savedAssistantMessage = null
         try {
-            await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
+            const savedRes = await axios.post(`${process.env.CHAT_SERVICE}/save-message`, {
                 conversationId,
                 role: "assistant",
                 content: result?.aiResponse,
@@ -39,11 +41,13 @@ export const agent=async (req,res,next) => {
                 artifacts: result?.artifacts,
                 xaiData
             })
+            savedAssistantMessage = savedRes?.data
         } catch (err) {
             console.warn("Failed to save assistant message to chat service:", err?.message)
         }
 
         return res.status(200).json({
+            _id: savedAssistantMessage?._id,
             content: result?.aiResponse,
             answer: result?.aiResponse,
             images: result?.images,

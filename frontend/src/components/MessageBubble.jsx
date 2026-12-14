@@ -1,17 +1,33 @@
 import { Activity, Check, Copy, ExternalLink, FileX2, ShieldCheck, X } from 'lucide-react'
 import React, { useState } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { setActiveXaiData } from '../redux/messageSlice'
+import { setActiveXaiData, setArtifacts } from '../redux/messageSlice'
 
-function MessageBubble({ role, content, images = [], xaiData }) {
+function MessageBubble({ role, content, images = [], xaiData, artifacts = [] }) {
   const isUser = role === "user"
   const dispatch = useDispatch()
+  const activeXaiData = useSelector(state => state.message.activeXaiData)
   const [lightBox, setLightBox] = useState(null)
   const [copiedCode, setCopiedCode] = useState("")
+
+  const hasXaiData = Boolean(
+    xaiData &&
+    ((xaiData.workflowTrace && xaiData.workflowTrace.length > 0) ||
+      (xaiData.retrievalAttribution && xaiData.retrievalAttribution.length > 0))
+  )
+  const isActiveXai = Boolean(hasXaiData && activeXaiData === xaiData)
+
+  const handleInspectXai = () => {
+    if (!hasXaiData) return
+    dispatch(setActiveXaiData(xaiData))
+    if (artifacts && artifacts.length > 0) {
+      dispatch(setArtifacts(artifacts))
+    }
+  }
 
   const copyCode = async (code) => {
     await navigator.clipboard.writeText(code)
@@ -23,7 +39,7 @@ function MessageBubble({ role, content, images = [], xaiData }) {
 
 
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+    <div className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
       <div className={`w-fit max-w-[92vw] md:max-w-[72%]
   px-4 py-2.5 rounded-2xl
   break-words overflow-hidden
@@ -183,19 +199,36 @@ function MessageBubble({ role, content, images = [], xaiData }) {
           {content}
         </Markdown>
 
-        {!isUser && xaiData && (
+        {!isUser && hasXaiData && (
           <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
             <button
-              onClick={() => dispatch(setActiveXaiData(xaiData))}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 hover:bg-indigo-500/25 hover:border-indigo-400/50 transition-all cursor-pointer shadow-sm hover:scale-[1.02] active:scale-[0.98]"
+              onClick={handleInspectXai}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-sm hover:scale-[1.02] active:scale-[0.98] border ${
+                isActiveXai
+                  ? "text-white bg-indigo-600/80 border-indigo-400/60"
+                  : "text-indigo-300 bg-indigo-500/15 border-indigo-500/30 hover:bg-indigo-500/25 hover:border-indigo-400/50"
+              }`}
             >
-              <Activity size={14} className="text-indigo-400" />
-              <span>Inspect XAI Trace</span>
+              <Activity size={14} className={isActiveXai ? "text-white" : "text-indigo-400"} />
+              <span>{isActiveXai ? "Viewing XAI Trace" : "Inspect XAI Trace"}</span>
             </button>
             <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">Dual-Trace XAI</span>
           </div>
         )}
       </div>
+      {isUser && hasXaiData && (
+        <button
+          onClick={handleInspectXai}
+          className={`mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer border ${
+            isActiveXai
+              ? "bg-indigo-500/25 text-indigo-200 border-indigo-400/50"
+              : "bg-white/[0.04] text-slate-400 border-white/[0.08] hover:text-indigo-300 hover:bg-indigo-500/15 hover:border-indigo-500/30"
+          }`}
+        >
+          <Activity size={12} className="text-indigo-400" />
+          <span>{isActiveXai ? "Viewing XAI" : "Show XAI"}</span>
+        </button>
+      )}
       {lightBox &&
         <div className='fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6'>
           <button

@@ -93,6 +93,15 @@ ${state.prompt}
         console.log(res)
         const data=JSON.parse(res.content)
         await deductCredits(state.userId,"coding")
+
+        const traceEntry={
+            timestamp:new Date().toISOString(),
+            agentName:"coding",
+            agent:"coding",
+            action:`Classified intent as '${intent}' and generated project files`,
+            reasoning:`Evaluated coding request as CODE_GENERATION and produced ${(data.files || []).length} structured project file(s).`,
+            model:"deepseek/deepseek-chat"
+        }
         
         return {
             ...state,
@@ -104,7 +113,8 @@ ${state.prompt}
                     files:data.files || [],
                     title:state.prompt
                 }
-            ]
+            ],
+            agentTrace:[traceEntry]
         }
     }
 
@@ -138,18 +148,29 @@ ${state.prompt}
 
    const data=res.content   
    await deductCredits(state.userId,"coding")
+
+   const traceEntry={
+       timestamp:new Date().toISOString(),
+       agentName:"coding",
+       agent:"coding",
+       action:`Classified intent as '${intent}' and generated technical analysis`,
+       reasoning:`Analyzed coding prompt under '${intent}' intent and formatted structured technical guidance.`,
+       model:"deepseek/deepseek-chat"
+   }
    
    return {
     ...state,
     aiResponse:data,
-    artifacts:[]
+    artifacts:[],
+    agentTrace:[traceEntry]
    }  
 } catch (error) {
    console.log(error)
          return {
             ...state,
             aiResponse:error?.data?.message || "failed to generate code",
-            artifacts:[]
+            artifacts:[],
+            agentTrace:[]
         }
 }
   

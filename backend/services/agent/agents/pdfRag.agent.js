@@ -48,7 +48,8 @@ export const pdfRag = async (state) => {
     if (!text || !text.trim()) {
       return {
         ...state,
-        aiResponse: "I couldn't extract any readable text from the uploaded PDF. The file may be image-only, scanned, or empty."
+        aiResponse: "I couldn't extract any readable text from the uploaded PDF. The file may be image-only, scanned, or empty.",
+        agentTrace: []
       }
     }
 
@@ -130,7 +131,8 @@ ${state.prompt}
     console.error("pdfRag Error:", error)
     return {
       ...state,
-      aiResponse: error?.message || error?.data?.message || "Failed to analyze PDF document."
+      aiResponse: error?.message || error?.data?.message || "Failed to analyze PDF document.",
+      agentTrace: []
     }
   } finally {
     if (state.file?.path && fs.existsSync(state.file.path)) {

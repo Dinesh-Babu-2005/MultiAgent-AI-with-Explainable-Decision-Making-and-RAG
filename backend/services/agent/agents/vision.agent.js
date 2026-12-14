@@ -47,6 +47,15 @@ const filename=`image-${Date.now()}.png`
 await uploadToS3(filename,buffer,"image/png")
 const downloadUrl=await getFromS3(filename,24*60)
 
+const traceEntry={
+    timestamp:new Date().toISOString(),
+    agentName:"vision",
+    agent:"vision",
+    action:"Enhanced prompt and generated image asset",
+    reasoning:`Refined user description into a detailed visual generation prompt: "${prompt.slice(0, 180)}${prompt.length > 180 ? "..." : ""}"`,
+    model:"pollinations-vision"
+}
+
 return {
     ...state,
     aiResponse:`
@@ -54,13 +63,15 @@ return {
 
 📥 [Download Image](${downloadUrl})
 
-⏳ Link expires in 10 minutes.`
+⏳ Link expires in 10 minutes.`,
+    agentTrace:[traceEntry]
 }
     } catch (error) {
        console.log(error)
          return {
             ...state,
-            aiResponse:error?.data?.message || "failed to generate image"
+            aiResponse:error?.data?.message || "failed to generate image",
+            agentTrace:[]
         }
     }
    

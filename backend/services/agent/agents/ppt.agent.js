@@ -56,6 +56,15 @@ const filename=`ppt-${Date.now()}.pptx`
 await uploadToS3(filename,buffer,"application/vnd.openxmlformats-officedocument.presentationml.presentation")
 const downloadUrl=await getFromS3(filename,24*60*60)
 
+const traceEntry={
+    timestamp:new Date().toISOString(),
+    agentName:"ppt",
+    agent:"ppt",
+    action:`Generated ${(data.slides || []).length}-slide presentation '${data.title || filename}'`,
+    reasoning:`Structured key presentation slides and bullet points for topic and exported PowerPoint file.`,
+    model:"openai/gpt-oss-120b"
+}
+
 return {
     ...state,
     aiResponse:`# ✅ Presentation Generated
@@ -64,14 +73,16 @@ return {
 
 📥 [Download PPT](${downloadUrl})
 
-_Link expires in 10 minutes._`
+_Link expires in 10 minutes._`,
+    agentTrace:[traceEntry]
 }
 
     } catch (error) {
         console.log(error)
          return {
             ...state,
-            aiResponse:error?.data?.message || "failed to generate ppt"
+            aiResponse:error?.data?.message || "failed to generate ppt",
+            agentTrace:[]
         }
        
 

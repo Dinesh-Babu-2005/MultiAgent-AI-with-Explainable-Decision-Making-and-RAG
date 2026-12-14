@@ -102,11 +102,14 @@ function ChatInput() {
     const data = await sendMessage(formData)
     dispatch(setIsLoading(false))
     setSelectedFile(null)
+    if (!data) return
     dispatch(setArtifacts(data?.artifacts || []))
     dispatch(addMessage({
+      _id: data?._id,
       role: "assistant",
       content: data?.content || data?.answer,
       images: data?.images,
+      artifacts: data?.artifacts || [],
       xaiData: data?.xaiData
     }))
     if (data?.xaiData) {

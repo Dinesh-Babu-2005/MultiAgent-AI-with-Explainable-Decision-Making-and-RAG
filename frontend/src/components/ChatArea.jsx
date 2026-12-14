@@ -26,6 +26,10 @@ function ChatArea() {
       dispatch(setArtifacts(latestArtifactMessage?.artifacts || []))
       const latestXaiMessage=[...(data || [])].reverse().find(msg=>msg.xaiData && ((msg.xaiData.workflowTrace && msg.xaiData.workflowTrace.length > 0) || (msg.xaiData.retrievalAttribution && msg.xaiData.retrievalAttribution.length > 0)))
       dispatch(setActiveXaiData(latestXaiMessage?.xaiData || null))
+    } else {
+      dispatch(setMessages([]))
+      dispatch(setArtifacts([]))
+      dispatch(setActiveXaiData(null))
     }
     
   }

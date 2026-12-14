@@ -39,11 +39,29 @@ function MessageList() {
       ):
       <div className='space-y-5'>
 
-        {messages?.map((msg,i)=>(
-            <div key={i}>
-               <MessageBubble role={msg?.role} content={msg?.content} images={msg.images || []} xaiData={msg?.xaiData} /> 
+        {messages?.map((msg,i)=>{
+          const nextMsg = messages[i + 1]
+          const pairedXaiData =
+            msg?.role === "user" && nextMsg?.role === "assistant"
+              ? nextMsg?.xaiData
+              : msg?.xaiData
+          const pairedArtifacts =
+            msg?.role === "user" && nextMsg?.role === "assistant"
+              ? nextMsg?.artifacts
+              : msg?.artifacts
+
+          return (
+            <div key={msg?._id || i}>
+               <MessageBubble
+                 role={msg?.role}
+                 content={msg?.content}
+                 images={msg.images || []}
+                 xaiData={pairedXaiData}
+                 artifacts={pairedArtifacts}
+               /> 
             </div>
-        ))}
+          )
+        })}
 
         {isLoading && <LoadingAnimation/>}
 

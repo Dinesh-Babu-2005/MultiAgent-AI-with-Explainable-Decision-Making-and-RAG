@@ -52,6 +52,15 @@ ${state.prompt}
 
         const downloadUrl=await getFromS3(filename,24*60)
 
+        const traceEntry={
+          timestamp:new Date().toISOString(),
+          agentName:"pdf",
+          agent:"pdf",
+          action:`Generated structured PDF '${data.title || filename}'`,
+          reasoning:`Outlined ${(data.sections || []).length} structured sections for topic and rendered downloadable PDF document.`,
+          model:"openai/gpt-oss-120b"
+        }
+
         return {
           ...state,
           aiResponse:`# PDF Generated
@@ -60,14 +69,16 @@ ${state.prompt}
 
 📥 [Download PDF](${downloadUrl})
 
-_Link expires in 10 minutes._`
+_Link expires in 10 minutes._`,
+          agentTrace:[traceEntry]
         }
 
     } catch (error) {
        console.log(error)
          return {
             ...state,
-            aiResponse:error?.data?.message || "failed to generate pdf"
+            aiResponse:error?.data?.message || "failed to generate pdf",
+            agentTrace:[]
         }
     }
 }

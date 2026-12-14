@@ -6,6 +6,7 @@ const messageSlice=createSlice({
       messages:[],
       artifacts:[],
       activeXaiData: null,
+      xaiOpenTick: 0,
       isLoading:false
     },
     reducers:{
@@ -20,6 +21,9 @@ const messageSlice=createSlice({
        },
        setActiveXaiData:(state,action)=>{
         state.activeXaiData=action.payload
+        if(action.payload){
+          state.xaiOpenTick+=1
+        }
        },
        setIsLoading:(state,action)=>{
         state.isLoading=action.payload

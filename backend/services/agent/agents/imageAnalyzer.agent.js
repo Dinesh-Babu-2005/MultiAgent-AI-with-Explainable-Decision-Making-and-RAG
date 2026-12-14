@@ -48,16 +48,28 @@ Rules:
 
 const response=await llm.invoke(messages)
  await deductCredits(state.userId,"vision")
+
+const traceEntry={
+    timestamp:new Date().toISOString(),
+    agentName:"imageAnalyzer",
+    agent:"imageAnalyzer",
+    action:`Analyzed uploaded image '${state.file?.originalname || "image"}'`,
+    reasoning:`Processed multimodal image input (${state.file?.mimetype || "image"}) against user query using vision-capable model.`,
+    model:"gemini-2.5-flash"
+}
+
 return {
     ...state,
-    aiResponse:response.content
+    aiResponse:response.content,
+    agentTrace:[traceEntry]
 }
 
     } catch (error) {
        console.log(error)
          return {
             ...state,
-            aiResponse:error?.data?.message || "failed to analyze image"
+            aiResponse:error?.data?.message || "failed to analyze image",
+            agentTrace:[]
         
 }
     }

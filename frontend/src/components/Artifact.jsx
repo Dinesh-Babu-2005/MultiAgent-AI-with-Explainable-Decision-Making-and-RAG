@@ -8,7 +8,7 @@ import { setActiveXaiData } from '../redux/messageSlice'
 function Artifact() {
   const [collapsed, setCollapsed] = useState(false)
   const dispatch = useDispatch()
-  const { artifacts, activeXaiData } = useSelector(state => state.message)
+  const { artifacts, activeXaiData, xaiOpenTick } = useSelector(state => state.message)
   const [panelMode, setPanelMode] = useState("xai")
   const [tab, setTab] = useState("code")
   const [activeFile, setActiveFile] = useState(0)
@@ -22,7 +22,7 @@ function Artifact() {
       setPanelMode("xai")
       setMobileOpen(true)
     }
-  }, [activeXaiData])
+  }, [activeXaiData, xaiOpenTick])
 
   if ((!artifacts || artifacts.length === 0) && !activeXaiData) return null;
 
@@ -86,6 +86,16 @@ function Artifact() {
 
     return (
       <div className="flex-1 overflow-y-auto p-4 space-y-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-[#090b0f]">
+        {activeXaiData?.prompt && (
+          <div className="bg-white/[0.03] border border-indigo-500/20 rounded-xl p-3 space-y-1">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+              Evaluated Prompt
+            </div>
+            <p className="text-xs text-slate-200 leading-relaxed line-clamp-3">
+              {activeXaiData.prompt}
+            </p>
+          </div>
+        )}
         
         {/* Metric Summary Cards */}
         <div className="grid grid-cols-2 gap-3">
